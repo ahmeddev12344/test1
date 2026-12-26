@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>الأداة الاحترافية لتجميع الصور والهويات A4 (متجاوبة للموبايل - V4)</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --success: #059669;
+    --success-hover: #047857;
+    --danger: #dc2626;
+    --danger-hover: #b91c1c;
+    --purple: #7c3aed;
+    --purple-hover: #6d28d9;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* شريط التحكم العلوي */
+  .controls {
+    background: var(--surface);
+    padding: 12px 16px;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 16.5px;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .toolbar-row-2 {
+    margin-top: 6px;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .control-group select,
+  .control-group input[type="number"],
+  .control-group input[type="text"] {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    background: #fff;
+    color: var(--text);
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-decoration: none;
+  }
+
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-purple:hover { background: var(--purple-hover); }
+
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: var(--success-hover); }
+
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: var(--danger-hover); }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: #e2e8f0; }
+
+  /* منطقة السحب والإفلات */
+  .dropzone-wrap {
+    max-width: 980px;
+    margin: 14px auto 8px;
+    padding: 0 12px;
+  }
+
+  .dropzone {
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .dropzone h2 { margin: 0 0 5px; font-size: 14.5px; }
+  .dropzone p { margin: 0; font-size: 12px; color: var(--muted); }
+
+  .mobile-quick-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 12px;
+  }
+
+  .stats {
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--text);
+    margin: 6px 12px 14px;
+    font-weight: 600;
+  }
+
+  /* حاوية معاينة الصفحات متجاوبة */
+  #pages-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 0 10px 60px;
+    width: 100%;
+  }
+
+  .page-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+  }
+
+  .page-label {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--muted);
+  }
+
+  /* عنصر يحافظ على مقياس A4 على الشاشات الصغيرة */
+  .page-scale-box {
+    transform-origin: top center;
+    display: flex;
+    justify-content: center;
+  }
+
+  .a4-page {
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .a4-page.portrait {
+    width: 210mm;
+    height: 297mm;
+  }
+  .a4-page.landscape {
+    width: 297mm;
+    height: 210mm;
+  }
+
+  .page-header, .page-footer {
+    text-align: center;
+    font-size: 11pt;
+    font-weight: bold;
+    color: #0f172a;
+    padding: 2mm 0;
+    border-bottom: 1px solid #cbd5e1;
+    margin-bottom: 3mm;
+    flex-shrink: 0;
+  }
+
+  .page-footer {
+    border-bottom: none;
+    border-top: 1px solid #cbd5e1;
+    margin-bottom: 0;
+    margin-top: 3mm;
+    font-size: 9pt;
+    color: #475569;
+  }
+
+  .page-grid {
+    flex: 1;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    align-content: start;
+    justify-content: center;
+  }
+
+  .page-grid.exact-grid {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+  }
+
+  /* خلية الصورة */
+  .img-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #fff;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    transition: opacity 0.15s, outline 0.15s;
+  }
+
+  .img-cell:active { cursor: grabbing; }
+  .img-cell.drag-over-cell {
+    outline: 3px solid var(--primary);
+    background: #eff6ff;
+  }
+
+  .img-cell.dashed {
+    border: 1px dashed #94a3b8;
+  }
+
+  .img-box {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .img-box img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .img-caption {
+    width: 100%;
+    text-align: center;
+    font-size: 8.5pt;
+    font-weight: 600;
+    color: #0f172a;
+    padding: 2px 4px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+
+  /* المقاسات الرسمية الحقيقية */
+  .exact-cell-id {
+    width: 75mm !important;
+    height: 105mm !important;
+    flex: 0 0 75mm;
+  }
+  .exact-cell-national {
+    width: 85.6mm !important;
+    height: 54mm !important;
+    flex: 0 0 85.6mm;
+  }
+  .exact-cell-photo {
+    width: 35mm !important;
+    height: 45mm !important;
+    flex: 0 0 35mm;
+  }
+  .exact-cell-photo46 {
+    width: 40mm !important;
+    height: 60mm !important;
+    flex: 0 0 40mm;
+  }
+
+  /* أدوات التحكم بكل صورة */
+  .cell-tools {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: 0.15s;
+    z-index: 10;
+  }
+
+  .img-cell:hover .cell-tools,
+  .img-cell:focus-within .cell-tools {
+    opacity: 1;
+  }
+
+  .tool-btn {
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: rgba(15, 23, 42, 0.85);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  }
+  .tool-btn:hover { background: var(--primary); }
+  .tool-btn.del { background: rgba(220, 38, 38, 0.92); }
+  .tool-btn.del:hover { background: #991b1b; }
+
+  .img-index {
+    position: absolute;
+    bottom: 3px;
+    right: 4px;
+    background: rgba(15, 23, 42, 0.68);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    z-index: 5;
+  }
+
+  /* فلاتر الماسح الضوئي */
+  .filter-normal { filter: none; }
+  .filter-bw { filter: grayscale(100%) contrast(155%) brightness(108%); }
+  .filter-gray { filter: grayscale(100%) contrast(115%); }
+  .filter-bright { filter: contrast(120%) brightness(112%); }
+
+  /* نافذة التجاوب للشاشات الصغيرة والموبايل */
+  @media (max-width: 768px) {
+    .controls {
+      position: relative; /* حتى لا يغطي الشاشة الصغيرة */
+      padding: 10px 12px;
+    }
+    .header-row {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+    .brand h1 {
+      justify-content: center;
+      font-size: 15.5px;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .actions .btn-success {
+      grid-column: span 2;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .control-group {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 3px;
+    }
+    .control-group select,
+    .control-group input[type="number"],
+    .control-group input[type="text"] {
+      width: 100% !important;
+    }
+    .toolbar-row-2 .control-group:first-child {
+      grid-column: span 2;
+    }
+    /* إظهار أزرار التعديل دائماً على الموبايل لعدم وجود hover */
+    .cell-tools {
+      opacity: 1 !important;
+    }
+    .tool-btn {
+      width: 28px;
+      height: 28px;
+      font-size: 13px;
+    }
+  }
+
+  /* وضع الطباعة */
+  @media print {
+    body {
+      background: #fff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .no-print, .controls, .dropzone-wrap, .stats, .cell-tools, .page-label, .img-index {
+      display: none !important;
+    }
+    #pages-container, .page-wrapper {
+      gap: 0 !important;
+      padding: 0 !important;
+      display: block !important;
+    }
+    .page-scale-box {
+      transform: none !important;
+      width: auto !important;
+      height: auto !important;
+      display: block !important;
+    }
+    .a4-page {
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page-wrapper:last-child .a4-page {
+      page-break-after: auto;
+      break-after: auto;
+    }
+    .img-caption {
+      background: transparent !important;
+    }
+  }
+</style>
+<style id="dynamic-page-style">
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="controls no-print">
+  <div class="header-row">
+    <div class="brand">
+      <h1>📄 الأداة الاحترافية لتجميع الصور والهويات A4 (V4)</h1>
+      <p>متجاوبة للموبايل والكمبيوتر • تدعم تحميل الصور والتقاطها بالكاميرا مباشرة • بدون إنترنت</p>
+    </div>
+    <div class="actions">
+      <label class="btn btn-primary" for="fileInput">🖼️ تحميل صور</label>
+      <input id="fileInput" type="file" accept="image/*" multiple hidden onchange="handleFiles(this.files)">
+
+      <label class="btn btn-purple" for="cameraInput">📷 التقاط صورة</label>
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden onchange="handleFiles(this.files)">
+
+      <button class="btn btn-success" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+      <button class="btn btn-outline" onclick="sortByName()">🔢 ترتيب بالاسم</button>
+      <button class="btn btn-danger" onclick="clearAll()">🗑️ مسح الكل</button>
+    </div>
+  </div>
+
+  <!-- الصف الأول: التوزيع والأبعاد -->
+  <div class="toolbar">
+    <div class="control-group">
+      <label for="layoutSelect">نمط التوزيع:</label>
+      <select id="layoutSelect" onchange="saveAndRender()">
+        <option value="3x3" selected>9 صور بالصفحة (3×3)</option>
+        <option value="2x2">4 صور بالصفحة (2×2)</option>
+        <option value="2x3">6 صور بالصفحة (2×3)</option>
+        <option value="4x2">8 صور بالصفحة (4×2)</option>
+        <option value="3x4">12 صورة بالصفحة (3×4)</option>
+        <option value="id-old">هوية أحوال مدنية قديمة (7.5×10.5 سم)</option>
+        <option value="id-national">بطاقة وطنية موحدة (8.56×5.4 سم)</option>
+        <option value="photo-35">صور معاملات (3.5×4.5 سم)</option>
+        <option value="photo-46">صور معاملات (4×6 سم)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="orientSelect">الاتجاه:</label>
+      <select id="orientSelect" onchange="saveAndRender()">
+        <option value="portrait" selected>عمودي</option>
+        <option value="landscape">أفقي</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="fitSelect">الملاءمة:</label>
+      <select id="fitSelect" onchange="saveAndRender()">
+        <option value="contain" selected>كاملة بدون قص</option>
+        <option value="cover">ملء المربع</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="filterSelect">فلتر الوضوح:</label>
+      <select id="filterSelect" onchange="saveAndRender()">
+        <option value="normal" selected>أصلي (ألوان)</option>
+        <option value="bw">سكانر (أبيض وأسود واضح)</option>
+        <option value="gray">رمادي (توفير الحبر)</option>
+        <option value="bright">زيادة السطوع والتباين</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label for="gapInput">المسافة (مم):</label>
+      <input id="gapInput" type="number" min="0" max="20" value="3" onchange="saveAndRender()">
+    </div>
+
+    <div class="control-group">
+      <label for="marginInput">الهامش (مم):</label>
+      <input id="marginInput" type="number" min="0" max="25" value="6" onchange="saveAndRender()">
+    </div>
+  </div>
+
+  <!-- الصف الثاني: خيارات إضافية -->
+  <div class="toolbar toolbar-row-2">
+    <div class="control-group">
+      <label for="headerInput">ترويسة الصفحة:</label>
+      <input id="headerInput" type="text" placeholder="مثال: شركة جوهرة الأماني - مرفقات" oninput="saveAndRender()">
+    </div>
+
+    <div class="control-group">
+      <label style="display:flex;align-items:center;gap:5px;">
+        <input id="captionCheck" type="checkbox" onchange="saveAndRender()">
+        عرض اسم الصورة
+      </label>
+    </div>
+
+    <div class="control-group">
+      <label style="display:flex;align-items:center;gap:5px;">
+        <input id="borderCheck" type="checkbox" checked onchange="saveAndRender()">
+        حدود للقص
+      </label>
+    </div>
+
+    <div class="control-group">
+      <label style="display:flex;align-items:center;gap:5px;">
+        <input id="numCheck" type="checkbox" checked onchange="saveAndRender()">
+        ترقيم المعاينة
+      </label>
+    </div>
+
+    <div class="control-group">
+      <label style="display:flex;align-items:center;gap:5px;">
+        <input id="footerCheck" type="checkbox" checked onchange="saveAndRender()">
+        ترقيم الصفحات
+      </label>
+    </div>
+  </div>
+</div>
+
+<div class="dropzone-wrap no-print">
+  <div class="dropzone" id="dropzone">
+    <h2>اسحب الصور وأفلتها هنا، أو استخدم الأزرار بالأسفل</h2>
+    <p>💡 يمكنك على الموبايل استخدام <strong>«التقاط صورة»</strong> لتصوير الهويات والمستندات مباشرة وإضافتها للصفحة فوراً</p>
+    <div class="mobile-quick-btns">
+      <label class="btn btn-primary" for="fileInput">🖼️ اختر من الاستوديو / الملفات</label>
+      <label class="btn btn-purple" for="cameraInput">📷 فتح الكاميرا والتقاط صورة</label>
+    </div>
+  </div>
+</div>
+
+<div class="stats no-print" id="stats">لم يتم إضافة صور بعد.</div>
+
+<div id="pages-container"></div>
+
+<script>
+  const SETTINGS_KEY = 'a4_grid_pro_settings_v4';
+  let images = []; // { id, src, name, caption, rotate }
+  let dragSrcIndex = null;
+
+  const dropzone = document.getElementById('dropzone');
+  const pagesContainer = document.getElementById('pages-container');
+  const stats = document.getElementById('stats');
+  const dynamicPageStyle = document.getElementById('dynamic-page-style');
+
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      if (saved.layout) document.getElementById('layoutSelect').value = saved.layout;
+      if (saved.orient) document.getElementById('orientSelect').value = saved.orient;
+      if (saved.fit) document.getElementById('fitSelect').value = saved.fit;
+      if (saved.filter) document.getElementById('filterSelect').value = saved.filter;
+      if (saved.gap !== undefined) document.getElementById('gapInput').value = saved.gap;
+      if (saved.margin !== undefined) document.getElementById('marginInput').value = saved.margin;
+      if (saved.header !== undefined) document.getElementById('headerInput').value = saved.header;
+      if (saved.caption !== undefined) document.getElementById('captionCheck').checked = saved.caption;
+      if (saved.border !== undefined) document.getElementById('borderCheck').checked = saved.border;
+      if (saved.num !== undefined) document.getElementById('numCheck').checked = saved.num;
+      if (saved.footer !== undefined) document.getElementById('footerCheck').checked = saved.footer;
+    } catch (e) {}
+  }
+
+  function saveSettings() {
+    const data = {
+      layout: document.getElementById('layoutSelect').value,
+      orient: document.getElementById('orientSelect').value,
+      fit: document.getElementById('fitSelect').value,
+      filter: document.getElementById('filterSelect').value,
+      gap: document.getElementById('gapInput').value,
+      margin: document.getElementById('marginInput').value,
+      header: document.getElementById('headerInput').value,
+      caption: document.getElementById('captionCheck').checked,
+      border: document.getElementById('borderCheck').checked,
+      num: document.getElementById('numCheck').checked,
+      footer: document.getElementById('footerCheck').checked
+    };
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function saveAndRender() {
+    saveSettings();
+    renderPages();
+  }
+
+  // السحب والإفلات لرفع الملفات
+  ['dragenter', 'dragover'].forEach(evt => {
+    dropzone.addEventListener(evt, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.add('dragover');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(evt => {
+    dropzone.addEventListener(evt, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.classList.remove('dragover');
+    });
+  });
+
+  dropzone.addEventListener('drop', e => {
+    const dt = e.dataTransfer;
+    if (dt && dt.files) handleFiles(dt.files);
+  });
+
+  function cleanFileName(filename) {
+    return filename.replace(/\.[^/.]+$/, '');
+  }
+
+  function handleFiles(fileList) {
+    const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+    if (!files.length) return;
+
+    files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+    let loaded = 0;
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        images.push({
+          id: Date.now() + '-' + Math.random().toString(36).slice(2),
+          src: e.target.result,
+          name: file.name || `صورة_${images.length + 1}`,
+          caption: cleanFileName(file.name || `صورة ${images.length + 1}`),
+          rotate: 0
+        });
+        loaded++;
+        if (loaded === files.length) renderPages();
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('fileInput').value = '';
+    document.getElementById('cameraInput').value = '';
+  }
+
+  function sortByName() {
+    if (!images.length) return;
+    images.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    renderPages();
+  }
+
+  function rotateImage(id) {
+    const item = images.find(i => i.id === id);
+    if (item) {
+      item.rotate = (item.rotate + 90) % 360;
+      renderPages();
+    }
+  }
+
+  function editCaption(id) {
+    const item = images.find(i => i.id === id);
+    if (!item) return;
+    const newText = prompt('أدخل الوصف أو الاسم الذي سيظهر أسفل الصورة:', item.caption || '');
+    if (newText !== null) {
+      item.caption = newText.trim();
+      document.getElementById('captionCheck').checked = true;
+      saveAndRender();
+    }
+  }
+
+  function removeImage(id) {
+    images = images.filter(img => img.id !== id);
+    renderPages();
+  }
+
+  function clearAll() {
+    if (!images.length) return;
+    if (confirm('هل أنت متأكد من مسح جميع الصور المضافة؟')) {
+      images = [];
+      renderPages();
+    }
+  }
+
+  // ضبط مقياس عرض ورقة A4 تلقائياً لتناسب شاشة الموبايل أو أي شاشة
+  function applyResponsiveScale() {
+    const orient = document.getElementById('orientSelect').value;
+    const containerWidth = Math.max(280, window.innerWidth - 24);
+    // تحويل مليمتر إلى بكسل تقريباً (1mm = 3.7795px)
+    const pageW = (orient === 'portrait' ? 210 : 297) * 3.7795275591;
+    const pageH = (orient === 'portrait' ? 297 : 210) * 3.7795275591;
+    const scale = Math.min(1, containerWidth / pageW);
+
+    document.querySelectorAll('.page-scale-box').forEach(box => {
+      if (scale < 1) {
+        box.style.transform = `scale(${scale})`;
+        box.style.width = `${pageW}px`;
+        box.style.height = `${pageH}px`;
+        box.style.marginBottom = `-${pageH * (1 - scale)}px`;
+      } else {
+        box.style.transform = 'none';
+        box.style.width = 'auto';
+        box.style.height = 'auto';
+        box.style.marginBottom = '0';
+      }
+    });
+  }
+
+  window.addEventListener('resize', applyResponsiveScale);
+
+  function renderPages() {
+    const layoutVal = document.getElementById('layoutSelect').value;
+    const orient = document.getElementById('orientSelect').value;
+    const fit = document.getElementById('fitSelect').value;
+    const filterMode = document.getElementById('filterSelect').value;
+    const gapMm = Math.max(0, Number(document.getElementById('gapInput').value) || 0);
+    const marginMm = Math.max(0, Number(document.getElementById('marginInput').value) || 0);
+    const headerText = document.getElementById('headerInput').value.trim();
+    const showCaption = document.getElementById('captionCheck').checked;
+    const showBorder = document.getElementById('borderCheck').checked;
+    const showNum = document.getElementById('numCheck').checked;
+    const showFooter = document.getElementById('footerCheck').checked;
+
+    dynamicPageStyle.textContent = `@page { size: A4 ${orient}; margin: 0; }`;
+    pagesContainer.innerHTML = '';
+
+    if (!images.length) {
+      stats.textContent = 'لم يتم إضافة صور بعد.';
+      return;
+    }
+
+    let perPage = 9;
+    let isExactMode = false;
+    let exactClass = '';
+    let cols = 3, rows = 3;
+
+    if (layoutVal === 'id-old') {
+      isExactMode = true;
+      exactClass = 'exact-cell-id';
+      perPage = orient === 'portrait' ? 4 : 6;
+    } else if (layoutVal === 'id-national') {
+      isExactMode = true;
+      exactClass = 'exact-cell-national';
+      perPage = orient === 'portrait' ? 8 : 9;
+    } else if (layoutVal === 'photo-35') {
+      isExactMode = true;
+      exactClass = 'exact-cell-photo';
+      perPage = orient === 'portrait' ? 25 : 24;
+    } else if (layoutVal === 'photo-46') {
+      isExactMode = true;
+      exactClass = 'exact-cell-photo46';
+      perPage = orient === 'portrait' ? 16 : 18;
+    } else {
+      [cols, rows] = layoutVal.split('x').map(Number);
+      perPage = cols * rows;
+    }
+
+    const totalPages = Math.ceil(images.length / perPage);
+    stats.textContent = `إجمالي الصور: ${images.length} | عدد الصفحات: ${totalPages} صفحة (بمعدل ${perPage} صورة/صفحة)`;
+
+    for (let p = 0; p < totalPages; p++) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'page-wrapper';
+
+      const label = document.createElement('div');
+      label.className = 'page-label no-print';
+      label.textContent = `معاينة صفحة ${p + 1} من ${totalPages}`;
+      wrapper.appendChild(label);
+
+      const scaleBox = document.createElement('div');
+      scaleBox.className = 'page-scale-box';
+
+      const page = document.createElement('div');
+      page.className = `a4-page ${orient}`;
+      page.style.padding = `${marginMm}mm`;
+
+      if (headerText) {
+        const hdr = document.createElement('div');
+        hdr.className = 'page-header';
+        hdr.textContent = headerText;
+        page.appendChild(hdr);
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'page-grid' + (isExactMode ? ' exact-grid' : '');
+      grid.style.gap = `${gapMm}mm`;
+      if (!isExactMode) {
+        grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+        grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      }
+
+      const slice = images.slice(p * perPage, (p + 1) * perPage);
+      slice.forEach((item, idx) => {
+        const globalIndex = p * perPage + idx;
+        const cell = document.createElement('div');
+        cell.className = 'img-cell' + (showBorder ? ' dashed' : '') + (isExactMode ? ' ' + exactClass : '');
+        cell.draggable = true;
+        cell.dataset.index = globalIndex;
+
+        cell.addEventListener('dragstart', e => {
+          dragSrcIndex = globalIndex;
+          cell.style.opacity = '0.45';
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        cell.addEventListener('dragend', () => {
+          cell.style.opacity = '1';
+          document.querySelectorAll('.img-cell').forEach(el => el.classList.remove('drag-over-cell'));
+        });
+        cell.addEventListener('dragover', e => {
+          e.preventDefault();
+          cell.classList.add('drag-over-cell');
+        });
+        cell.addEventListener('dragleave', () => {
+          cell.classList.remove('drag-over-cell');
+        });
+        cell.addEventListener('drop', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          cell.classList.remove('drag-over-cell');
+          const targetIndex = Number(cell.dataset.index);
+          if (dragSrcIndex !== null && dragSrcIndex !== targetIndex) {
+            const temp = images[dragSrcIndex];
+            images[dragSrcIndex] = images[targetIndex];
+            images[targetIndex] = temp;
+            dragSrcIndex = null;
+            renderPages();
+          }
+        });
+
+        const imgBox = document.createElement('div');
+        imgBox.className = 'img-box';
+
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.name;
+        img.className = `filter-${filterMode}`;
+        img.style.objectFit = fit;
+        if (item.rotate) img.style.transform = `rotate(${item.rotate}deg)`;
+
+        const tools = document.createElement('div');
+        tools.className = 'cell-tools no-print';
+
+        const rotBtn = document.createElement('button');
+        rotBtn.className = 'tool-btn';
+        rotBtn.title = 'تدوير 90°';
+        rotBtn.textContent = '↻';
+        rotBtn.onclick = (e) => { e.stopPropagation(); rotateImage(item.id); };
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'tool-btn';
+        editBtn.title = 'تعديل الوصف أسفل الصورة';
+        editBtn.textContent = '✎';
+        editBtn.onclick = (e) => { e.stopPropagation(); editCaption(item.id); };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'tool-btn del';
+        delBtn.title = 'حذف الصورة';
+        delBtn.textContent = '×';
+        delBtn.onclick = (e) => { e.stopPropagation(); removeImage(item.id); };
+
+        tools.appendChild(rotBtn);
+        tools.appendChild(editBtn);
+        tools.appendChild(delBtn);
+
+        imgBox.appendChild(img);
+        imgBox.appendChild(tools);
+
+        if (showNum) {
+          const badge = document.createElement('div');
+          badge.className = 'img-index no-print';
+          badge.textContent = globalIndex + 1;
+          imgBox.appendChild(badge);
+        }
+
+        cell.appendChild(imgBox);
+
+        if (showCaption) {
+          const cap = document.createElement('div');
+          cap.className = 'img-caption';
+          cap.textContent = item.caption || '';
+          cell.appendChild(cap);
+        }
+
+        grid.appendChild(cell);
+      });
+
+      page.appendChild(grid);
+
+      if (showFooter) {
+        const ftr = document.createElement('div');
+        ftr.className = 'page-footer';
+        ftr.textContent = `صفحة ${p + 1} من ${totalPages}`;
+        page.appendChild(ftr);
+      }
+
+      scaleBox.appendChild(page);
+      wrapper.appendChild(scaleBox);
+      pagesContainer.appendChild(wrapper);
+    }
+
+    applyResponsiveScale();
+  }
+
+  loadSettings();
+</script>
+
+</body>
+</html>
